@@ -1,0 +1,82 @@
+DROP TABLE IF EXISTS Pedidos;
+DROP TABLE IF EXISTS Clientes;
+
+CREATE TABLE Clientes (
+    IdCliente INT PRIMARY KEY,
+    Nome VARCHAR(100),
+    Cidade VARCHAR(100)
+);
+
+CREATE TABLE Pedidos (
+    IdPedido INT PRIMARY KEY,
+    IdCliente INT,
+    DataPedido DATE,
+    Valor DECIMAL(10,2),
+    FOREIGN KEY (IdCliente) REFERENCES Clientes(IdCliente)
+);
+
+INSERT INTO Clientes (IdCliente, Nome, Cidade) VALUES
+(1, 'Ana Souza', 'São Paulo'),
+(2, 'Bruno Lima', 'Rio de Janeiro'),
+(3, 'Carla Mendes', 'Curitiba'),
+(4, 'Diego Ferreira', 'São Paulo'),
+(5, 'Eduarda Alves', 'Porto Alegre'),
+(6, 'Fernando Rocha', 'Belo Horizonte');
+
+INSERT INTO Pedidos (IdPedido, IdCliente, DataPedido, Valor) VALUES
+(101, 1, '2025-01-15', 250.00),
+(102, 1, '2025-02-10', 180.00),
+(103, 2, '2025-01-20', 500.00),
+(104, 3, '2025-03-05', 75.00),
+(105, 4, '2025-02-22', 320.00),
+(106, 4, '2025-03-10', 150.00),
+(107, 5, '2025-01-25', 200.00),
+(108, 6, '2025-03-15', 400.00);
+
+SELECT Nome FROM Clientes;
+
+SELECT Nome, Cidade FROM Clientes;
+
+SELECT * FROM Pedidos ORDER BY Valor;
+
+SELECT * FROM Pedidos
+WHERE MONTH(DataPedido) = 2 AND YEAR(DataPedido) = 2025;
+
+SELECT c.Nome, p.DataPedido
+FROM Pedidos p
+JOIN Clientes c ON p.IdCliente = c.IdCliente;
+
+SELECT c.Nome, p.Valor
+FROM Pedidos p
+JOIN Clientes c ON p.IdCliente = c.IdCliente;
+
+SELECT c.Nome
+FROM Clientes c
+LEFT JOIN Pedidos p ON c.IdCliente = p.IdCliente
+WHERE p.IdPedido IS NULL;
+
+SELECT c.Nome, MAX(p.Valor) AS MaiorPedido
+FROM Clientes c
+JOIN Pedidos p ON c.IdCliente = c.IdCliente
+GROUP BY c.Nome;
+
+SELECT c.Nome, SUM(p.Valor) AS TotalGasto
+FROM Clientes c
+JOIN Pedidos p ON c.IdCliente = p.IdCliente
+GROUP BY c.Nome;
+
+SELECT DISTINCT c.Nome
+FROM Clientes c
+JOIN Pedidos p ON c.IdCliente = p.IdCliente
+WHERE p.Valor > 300;
+
+SELECT c.Nome, SUM(p.Valor) AS TotalGasto
+FROM Clientes c
+JOIN Pedidos p ON c.IdCliente = p.IdCliente
+GROUP BY c.Nome;
+
+SELECT c.Cidade, COUNT(p.IdPedido) AS TotalPedidos
+FROM Clientes c
+JOIN Pedidos p ON c.IdCliente = p.IdCliente
+GROUP BY c.Cidade
+HAVING COUNT(p.IdPedido) > 1;
